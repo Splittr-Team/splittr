@@ -300,6 +300,10 @@ final List<RouteBase> _routes = [
     builder: (context, state) => const SplitHistoryPage(),
   ),
   GoRoute(
+    path: ActivitiesRoute.pathTemplate,
+    builder: (context, state) => const ActivitiesPage(),
+  ),
+  GoRoute(
     path: NotificationsRoute.pathTemplate,
     builder: (context, state) => const NotificationsPage(),
   ),
