@@ -17,6 +17,7 @@ class Group with _$Group {
     this.updatedAt,
     this.members = const [],
     this.iconUrl,
+    this.isSynced = true,
   });
 
   @override
@@ -41,4 +42,6 @@ class Group with _$Group {
   final List<Member> members;
   @override
   final String? iconUrl;
+  @override
+  final bool isSynced;
 }

@@ -16,6 +16,7 @@ extension GroupIsarModelX on GroupIsarModel {
     updatedAt: updatedAt,
     members: members?.toDomain() ?? [],
     iconUrl: iconUrl,
+    isSynced: isSynced,
   );
 }
 
