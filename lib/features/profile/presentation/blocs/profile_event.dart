@@ -16,4 +16,7 @@ class ProfileEvent extends BaseEvent with _$ProfileEvent {
   const factory ProfileEvent.updateProfile() = _UpdateProfile;
 
   const factory ProfileEvent.updateAvatar(File file) = _UpdateAvatar;
+
+  const factory ProfileEvent.deleteAccountRequested() =
+      _DeleteAccountRequested;
 }

@@ -31,4 +31,7 @@ abstract class AuthApiClient {
   Future<ProfileSettingsModel> updateSettings(
     @Body() UpdateProfileSettingsPayload body,
   );
+
+  @DELETE('/me')
+  Future<void> deleteMe();
 }
