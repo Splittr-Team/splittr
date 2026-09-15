@@ -144,6 +144,9 @@ final class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     try {
       OAuthCredential? credential;
       try {
+        try {
+          await _googleSignIn.signOut();
+        } on Exception catch (_) {}
         final googleUser = await _googleSignIn.signIn();
         if (googleUser == null) {
           throw const ServerException(
@@ -199,11 +202,15 @@ final class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<void> logout() {
+  Future<void> logout() async {
     try {
-      return _firebaseAuth.signOut();
+      await _firebaseAuth.signOut();
     } on FirebaseException catch (e) {
       throw e.toServerException();
+    } finally {
+      try {
+        await _googleSignIn.signOut();
+      } on Exception catch (_) {}
     }
   }
 
@@ -218,6 +225,10 @@ final class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       }
     } on FirebaseException catch (e) {
       throw e.toServerException();
+    } finally {
+      try {
+        await _googleSignIn.signOut();
+      } on Exception catch (_) {}
     }
   }
 }
