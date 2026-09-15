@@ -1,6 +1,6 @@
 import 'package:json_annotation/json_annotation.dart';
 import 'package:splittr/core/network/pagination_model.dart';
-import 'package:splittr/features/expenses/data/models/expense_model.dart';
+import 'package:splittr/features/expenses/data/models/expense_details_model.dart';
 
 part 'expenses_response_model.g.dart';
 
@@ -14,6 +14,6 @@ class ExpensesResponseModel {
   factory ExpensesResponseModel.fromJson(Map<String, dynamic> json) =>
       _$ExpensesResponseModelFromJson(json);
 
-  final List<ExpenseModel> data;
+  final List<ExpenseDetailsModel> data;
   final PaginationModel pagination;
 }

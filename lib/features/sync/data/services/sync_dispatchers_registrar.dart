@@ -32,7 +32,7 @@ final class SyncDispatchersRegistrar {
           final result = await _expensesRemoteDataSource.createExpense(
             createPayload,
           );
-          return result.expense.id;
+          return result.id;
         },
       )
       ..registerDispatcher(
@@ -44,7 +44,7 @@ final class SyncDispatchersRegistrar {
             id,
             updatePayload,
           );
-          return result.expense.id;
+          return result.id;
         },
       )
       ..registerDispatcher(
@@ -62,7 +62,7 @@ final class SyncDispatchersRegistrar {
           final result = await _expensesRemoteDataSource.settleExpense(
             settlePayload,
           );
-          return result.expense.id;
+          return result.id;
         },
       )
       ..registerDispatcher(

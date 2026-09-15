@@ -1,5 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
-import 'package:splittr/features/expenses/data/models/expense_model.dart';
+import 'package:splittr/features/expenses/data/models/expense_details_model.dart';
 import 'package:splittr/features/friends/data/models/friend_model.dart';
 import 'package:splittr/features/groups/data/models/group_model.dart';
 
@@ -18,7 +18,7 @@ class SyncResponseModel {
 
   final DomainSyncModel<FriendModel> friends;
   final DomainSyncModel<GroupModel> groups;
-  final DomainSyncModel<ExpenseModel> expenses;
+  final DomainSyncModel<ExpenseDetailsModel> expenses;
 }
 
 @JsonSerializable(genericArgumentFactories: true)

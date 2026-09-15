@@ -3,7 +3,6 @@ import 'package:splittr/features/expenses/data/models/balances_isar_model.dart';
 import 'package:splittr/features/expenses/data/models/balances_model.dart';
 import 'package:splittr/features/expenses/data/models/expense_details_model.dart';
 import 'package:splittr/features/expenses/data/models/expense_isar_model.dart';
-import 'package:splittr/features/expenses/data/models/expense_model.dart';
 import 'package:splittr/features/expenses/data/models/input_split_payload.dart';
 import 'package:splittr/features/expenses/data/models/settlement_model.dart';
 import 'package:splittr/features/expenses/data/models/split_model.dart';
@@ -142,33 +141,33 @@ extension InputSplitListX on List<InputSplit> {
 extension ExpenseDetailsModelX on ExpenseDetailsModel {
   Expense toDomain() {
     return Expense(
-      id: expense.id,
-      description: expense.description,
-      amount: expense.amount,
-      currency: expense.currency,
-      paidBy: expense.paidBy,
-      createdBy: expense.createdBy,
-      isPayment: expense.isPayment,
-      spentAt: expense.spentAt,
+      id: id,
+      description: description,
+      amount: amount,
+      currency: currency,
+      paidBy: paidBy,
+      createdBy: createdBy,
+      isPayment: isPayment,
+      spentAt: spentAt,
       splits: splits.toDomain(),
-      category: expense.category,
-      groupId: expense.groupId,
-      splitType: SplitType.values.byNameOrNull(expense.splitType),
+      category: category,
+      groupId: groupId,
+      splitType: SplitType.values.byNameOrNull(splitType),
     );
   }
 
   ExpenseIsarModel toIsar() => ExpenseIsarModel()
-    ..id = expense.id
-    ..description = expense.description
-    ..amount = expense.amount.toDouble()
-    ..currency = expense.currency
-    ..paidBy = expense.paidBy
-    ..createdBy = expense.createdBy
-    ..isPayment = expense.isPayment
-    ..spentAt = expense.spentAt
-    ..category = expense.category
-    ..groupId = expense.groupId
-    ..splitType = expense.splitType
+    ..id = id
+    ..description = description
+    ..amount = amount.toDouble()
+    ..currency = currency
+    ..paidBy = paidBy
+    ..createdBy = createdBy
+    ..isPayment = isPayment
+    ..spentAt = spentAt
+    ..category = category
+    ..groupId = groupId
+    ..splitType = splitType
     ..splits = splits.toIsar();
 }
 
@@ -281,37 +280,7 @@ extension SettlementModelListX on List<SettlementModel> {
   }
 }
 
-extension ExpenseModelX on ExpenseModel {
-  Expense toDomain() => Expense(
-    id: id,
-    description: description,
-    amount: amount,
-    currency: currency,
-    paidBy: paidBy,
-    createdBy: createdBy,
-    isPayment: isPayment,
-    spentAt: spentAt,
-    splits: const [],
-    category: category,
-    groupId: groupId,
-    splitType: SplitType.values.byNameOrNull(splitType),
-  );
-
-  ExpenseIsarModel toIsar() => ExpenseIsarModel()
-    ..id = id
-    ..description = description
-    ..amount = amount.toDouble()
-    ..currency = currency
-    ..paidBy = paidBy
-    ..createdBy = createdBy
-    ..isPayment = isPayment
-    ..spentAt = spentAt
-    ..category = category
-    ..groupId = groupId
-    ..splitType = splitType;
-}
-
-extension ExpenseModelListX on List<ExpenseModel> {
+extension ExpenseModelListX on List<ExpenseDetailsModel> {
   List<Expense> toDomain() => map((e) => e.toDomain()).toList();
 
   List<ExpenseIsarModel> toIsar() => map((e) => e.toIsar()).toList();

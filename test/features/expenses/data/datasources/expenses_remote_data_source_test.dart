@@ -5,7 +5,6 @@ import 'package:splittr/features/expenses/data/datasources/expenses_remote_data_
 import 'package:splittr/features/expenses/data/datasources/expenses_remote_data_source_impl.dart';
 import 'package:splittr/features/expenses/data/models/create_expense_payload.dart';
 import 'package:splittr/features/expenses/data/models/expense_details_model.dart';
-import 'package:splittr/features/expenses/data/models/expense_model.dart';
 
 class MockExpensesApiClient extends Mock implements ExpensesApiClient {}
 
@@ -32,17 +31,15 @@ void main() {
       );
 
       final detailsModel = ExpenseDetailsModel(
-        expense: ExpenseModel(
-          id: 'exp-rent',
-          description: 'Rent',
-          amount: 1000,
-          currency: 'USD',
-          category: 'Rent',
-          paidBy: 'user-1',
-          createdBy: 'user-1',
-          isPayment: false,
-          spentAt: DateTime(2026, 7, 12),
-        ),
+        id: 'exp-rent',
+        description: 'Rent',
+        amount: 1000,
+        currency: 'USD',
+        category: 'Rent',
+        paidBy: 'user-1',
+        createdBy: 'user-1',
+        isPayment: false,
+        spentAt: DateTime(2026, 7, 12),
         splits: [],
       );
 
@@ -52,7 +49,7 @@ void main() {
 
       final result = await dataSource.createExpense(payload);
 
-      expect(result.expense.id, 'exp-rent');
+      expect(result.id, 'exp-rent');
       verify(() => mockApiClient.createExpense(payload)).called(1);
     },
   );

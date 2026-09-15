@@ -34,7 +34,7 @@ void main() {
     final map = jsonDecode(jsonStr) as Map<String, dynamic>;
     final model = ExpenseDetailsModel.fromJson(map);
 
-    expect(model.expense.id, 'exp-1');
+    expect(model.id, 'exp-1');
     expect(model.splits.first.name, 'Alice');
   });
 }

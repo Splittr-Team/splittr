@@ -6,10 +6,8 @@ import 'package:splittr/features/expenses/data/datasources/expenses_local_data_s
 import 'package:splittr/features/expenses/data/datasources/expenses_remote_data_source.dart';
 import 'package:splittr/features/expenses/data/models/expense_details_model.dart';
 import 'package:splittr/features/expenses/data/models/expense_isar_model.dart';
-import 'package:splittr/features/expenses/data/models/expense_model.dart';
 import 'package:splittr/features/expenses/data/repositories/expenses_repository_impl.dart';
 import 'package:splittr/features/expenses/domain/repositories/expenses_repository.dart';
-
 import 'package:splittr/features/groups/data/datasources/groups_local_data_source.dart';
 import 'package:splittr/features/sync/data/datasources/outbox_local_data_source.dart';
 import 'package:splittr/features/sync/domain/services/outbox_worker.dart';
@@ -79,17 +77,15 @@ void main() {
       'succeeds',
       () async {
         final detailsModel = ExpenseDetailsModel(
-          expense: ExpenseModel(
-            id: 'exp-1',
-            description: 'Lunch',
-            amount: 20,
-            currency: 'USD',
-            category: 'Food',
-            paidBy: 'user-1',
-            createdBy: 'user-1',
-            isPayment: false,
-            spentAt: DateTime(2026, 7, 12),
-          ),
+          id: 'exp-1',
+          description: 'Lunch',
+          amount: 20,
+          currency: 'USD',
+          category: 'Food',
+          paidBy: 'user-1',
+          createdBy: 'user-1',
+          isPayment: false,
+          spentAt: DateTime(2026, 7, 12),
           splits: [],
         );
 
