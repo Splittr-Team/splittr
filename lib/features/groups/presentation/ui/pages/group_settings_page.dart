@@ -230,9 +230,7 @@ class _GroupHeader extends StatelessWidget {
             icon: Icons.group_rounded,
             radius: AppRadius.xxl,
             backgroundImage: imageProvider,
-            onBackgroundImageError: imageProvider != null
-                ? (_, _) {}
-                : null,
+            onBackgroundImageError: imageProvider != null ? (_, _) {} : null,
           ),
         ),
         const SizedBox(height: AppSpacing.xs),
