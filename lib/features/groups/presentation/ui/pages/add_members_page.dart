@@ -59,8 +59,8 @@ class AddMembersPage extends BasePage<GroupBloc, GroupState> {
           return StatefulBuilder(
             builder: (context, setState) {
               return Scaffold(
-                appBar: AppBar(
-                  title: Text(context.strings.addMembers),
+                appBar: AppTopBar(
+                  title: context.strings.addMembers,
                 ),
                 body: BlocBuilder<FriendsBloc, FriendsState>(
                   builder: (context, friendsState) {

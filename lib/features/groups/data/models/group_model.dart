@@ -16,6 +16,7 @@ class GroupModel {
     this.createdAt,
     this.updatedAt,
     this.members,
+    this.iconUrl,
   });
 
   factory GroupModel.fromJson(Map<String, dynamic> json) =>
@@ -31,4 +32,5 @@ class GroupModel {
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final List<MemberModel>? members;
+  final String? iconUrl;
 }

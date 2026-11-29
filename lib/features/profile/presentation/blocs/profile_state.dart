@@ -16,6 +16,18 @@ sealed class ProfileState extends BaseState with _$ProfileState {
     required Failure failure,
   }) = OnFailure;
 
+  const factory ProfileState.onProfileDataLoaded({
+    required ProfileStateStore store,
+  }) = OnProfileDataLoaded;
+
+  const factory ProfileState.onProfileUpdated({
+    required ProfileStateStore store,
+  }) = OnProfileUpdated;
+
+  const factory ProfileState.onFormChanged({
+    required ProfileStateStore store,
+  }) = OnFormChanged;
+
   @override
   BaseState getFailureState({required Failure failure}) =>
       ProfileState.onFailure(
@@ -29,9 +41,46 @@ sealed class ProfileState extends BaseState with _$ProfileState {
 }
 
 @freezed
+class ProfileFormData with _$ProfileFormData {
+  const ProfileFormData({
+    required this.name,
+    required this.currency,
+  });
+
+  factory ProfileFormData.fromProfile(Profile? profile) => ProfileFormData(
+    name: profile?.name ?? '',
+    currency: profile?.defaultCurrency ?? 'INR',
+  );
+
+  @override
+  final String name;
+  @override
+  final String currency;
+
+  bool get isValid => name.trim().isNotEmpty && currency.trim().isNotEmpty;
+
+  bool hasChanges(Profile? profile) =>
+      name.trim() != (profile?.name ?? '') ||
+      currency.trim() != (profile?.defaultCurrency ?? 'INR');
+}
+
+@freezed
 class ProfileStateStore with _$ProfileStateStore {
-  const ProfileStateStore({this.loading = false});
+  const ProfileStateStore({
+    this.loading = false,
+    this.profile,
+    this.form,
+  });
 
   @override
   final bool loading;
+  @override
+  final Profile? profile;
+  @override
+  final ProfileFormData? form;
+
+  bool get isEditMode => form != null;
+
+  bool get canSave =>
+      !loading && form != null && form!.isValid && form!.hasChanges(profile);
 }

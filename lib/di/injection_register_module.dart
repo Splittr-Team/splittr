@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:injectable/injectable.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sky_devtools/sky_devtools.dart';
+import 'package:sky_media_kit/sky_media_kit.dart';
 import 'package:sky_router/sky_router.dart';
 import 'package:sky_storage_isar/sky_storage_isar.dart';
 import 'package:sky_telemetry/sky_telemetry.dart';
@@ -19,6 +20,7 @@ import 'package:splittr/features/expenses/data/models/expenses_isar_schema_provi
 import 'package:splittr/features/friends/data/models/friends_isar_schema_provider.dart';
 import 'package:splittr/features/groups/data/models/groups_isar_schema_provider.dart';
 import 'package:splittr/features/notifications/data/models/notifications_isar_schema_provider.dart';
+import 'package:splittr/features/profile/data/models/profile_isar_schema_provider.dart';
 import 'package:splittr/features/quick_split/data/models/quick_split_isar_schema_provider.dart';
 
 @module
@@ -39,6 +41,7 @@ abstract class RegisterModule {
         const ActivitiesIsarSchemaProvider(),
         const ExpensesIsarSchemaProvider(),
         const FriendsIsarSchemaProvider(),
+        const ProfileIsarSchemaProvider(),
       ],
       directory: dir.path,
     );
@@ -50,6 +53,12 @@ abstract class RegisterModule {
 
   @lazySingleton
   FirebaseAuth get firebaseAuth => FirebaseAuth.instance;
+
+  @lazySingleton
+  MediaPickerService get mediaPickerService => MediaPickerServiceImpl();
+
+  @lazySingleton
+  FileStorageService get fileStorageService => const FileStorageServiceImpl();
 
   @lazySingleton
   AppLogger get appLogger {
