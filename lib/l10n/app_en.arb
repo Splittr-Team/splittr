@@ -120,6 +120,7 @@
   "profileUpdatedSuccessfully": "Profile updated successfully",
   "user": "User",
   "profileDetails": "Profile Details",
+  "preferences": "Preferences",
   "editDetails": "Edit details",
   "emailAddress": "Email Address",
   "defaultCurrency": "Default Currency",

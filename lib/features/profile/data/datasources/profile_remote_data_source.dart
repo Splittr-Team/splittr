@@ -1,20 +1,20 @@
 import 'dart:io';
 
 import 'package:splittr/features/profile/data/models/profile_model.dart';
+import 'package:splittr/features/profile/data/models/profile_settings_model.dart';
+import 'package:splittr/features/profile/data/models/update_profile_settings_payload.dart';
 import 'package:splittr/features/profile/data/models/update_user_payload.dart';
-import 'package:splittr/features/profile/data/models/update_user_settings_payload.dart';
-import 'package:splittr/features/profile/data/models/user_settings_model.dart';
 
 abstract interface class ProfileRemoteDataSource {
   Future<ProfileModel> getProfile();
 
   Future<ProfileModel> updateProfile(UpdateUserPayload payload);
 
-  Future<ProfileModel> updateAvatar(File file);
+  Future<ProfileModel> uploadAvatar(File file);
 
-  Future<UserSettingsModel> getProfileSettings();
+  Future<ProfileSettingsModel> getProfileSettings();
 
-  Future<UserSettingsModel> updateProfileSettings(
-    UpdateUserSettingsPayload payload,
+  Future<ProfileSettingsModel> updateProfileSettings(
+    UpdateProfileSettingsPayload payload,
   );
 }

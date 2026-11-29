@@ -20,6 +20,7 @@ import 'package:splittr/features/expenses/data/models/expenses_isar_schema_provi
 import 'package:splittr/features/friends/data/models/friends_isar_schema_provider.dart';
 import 'package:splittr/features/groups/data/models/groups_isar_schema_provider.dart';
 import 'package:splittr/features/notifications/data/models/notifications_isar_schema_provider.dart';
+import 'package:splittr/features/profile/data/models/profile_isar_schema_provider.dart';
 import 'package:splittr/features/quick_split/data/models/quick_split_isar_schema_provider.dart';
 
 @module
@@ -40,6 +41,7 @@ abstract class RegisterModule {
         const ActivitiesIsarSchemaProvider(),
         const ExpensesIsarSchemaProvider(),
         const FriendsIsarSchemaProvider(),
+        const ProfileIsarSchemaProvider(),
       ],
       directory: dir.path,
     );

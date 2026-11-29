@@ -730,6 +730,12 @@ abstract class AppLocalizations {
   /// **'Profile Details'**
   String get profileDetails;
 
+  /// No description provided for @preferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get preferences;
+
   /// No description provided for @editDetails.
   ///
   /// In en, this message translates to:

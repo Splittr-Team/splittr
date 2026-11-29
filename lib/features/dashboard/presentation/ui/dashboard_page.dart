@@ -14,6 +14,7 @@ class DashboardPage extends BasePage<DashboardBloc, DashboardState> {
   @override
   DashboardBloc createBloc() => getIt<DashboardBloc>()..started(noParams);
 
+  // TODO(Chaitanya): Remove it later
   Future<void> sendEmailVerification(
     FirebaseAuth auth, {
     BuildContext? context,

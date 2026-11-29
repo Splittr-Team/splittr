@@ -14,7 +14,7 @@ final class UpdateAvatarUseCase
 
   @override
   Future<Either<Failure, Profile>> call(UpdateAvatarParams params) {
-    return _repository.updateAvatar(params.file);
+    return _repository.uploadAvatar(params.file);
   }
 }
 

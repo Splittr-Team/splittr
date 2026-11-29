@@ -204,100 +204,57 @@ class _GroupHeader extends StatelessWidget {
 
   final Group group;
 
-  @override
-  Widget build(BuildContext context) {
-    return MediaPickerWidget(
-      maxSizeBytes: 2 * 1024 * 1024,
+  Future<void> _pickIcon(BuildContext context) async {
+    final file = await AppMediaPicker.show(
+      context,
+      maxFileSize: const .mb(2),
       sheetTitle: context.strings.changeGroupIcon,
-      onImagePicked: (file) {
-        getBloc<GroupBloc>(context).uploadGroupIcon(file: file);
-      },
-      builder: (context, showPicker) {
-        return Column(
-          children: [
-            _EditableAvatar(
-              imageUrl: group.iconUrl,
-              onTap: showPicker,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            AppText.headlineSmall(
-              group.name ?? context.strings.groupDetails,
-              color: context.colorScheme.onSurface,
-              textAlign: TextAlign.center,
-            ),
-            if (group.description != null && group.description!.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.xs),
-              AppText.bodyMedium(
-                group.description!,
-                color: context.colorScheme.onSurfaceVariant,
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ],
-        );
-      },
     );
+    if (file != null && context.mounted) {
+      getBloc<GroupBloc>(context).uploadGroupIcon(file: file);
+    }
   }
-}
-
-class _EditableAvatar extends StatelessWidget {
-  const _EditableAvatar({
-    required this.onTap,
-    this.imageUrl,
-  });
-
-  static const double _radius = AppRadius.xxl;
-  static const double _diameter = _radius * 2;
-
-  final VoidCallback onTap;
-  final String? imageUrl;
 
   @override
   Widget build(BuildContext context) {
-    final imageProvider = switch (imageUrl) {
+    final imageProvider = switch (group.iconUrl) {
       final url? when url.isNotEmpty => NetworkImage(url),
       _ => null,
     };
 
-    return GestureDetector(
-      onTap: onTap,
-      child: SizedBox.square(
-        dimension: _diameter,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Positioned.fill(
-              child: AppAvatar.icon(
-                icon: Icons.group_rounded,
-                radius: _radius,
-                backgroundImage: imageProvider,
-                onBackgroundImageError: imageProvider != null
-                    ? (_, _) {}
-                    : null,
-              ),
-            ),
-            Align(
-              alignment: Alignment.bottomRight,
-              child: Container(
-                padding: const EdgeInsets.all(AppSpacing.xs),
-                decoration: BoxDecoration(
-                  color: context.colorScheme.primary,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: context.colorScheme.surfaceContainerLowest,
-                    width: 2,
-                  ),
-                ),
-                child: Icon(
-                  Icons.add_a_photo,
-                  size: 14,
-                  color: context.colorScheme.onPrimary,
-                ),
-              ),
-            ),
-          ],
+    return Column(
+      children: [
+        GestureDetector(
+          onTap: () => _pickIcon(context),
+          child: AppAvatar.icon(
+            icon: Icons.group_rounded,
+            radius: AppRadius.xxl,
+            backgroundImage: imageProvider,
+            onBackgroundImageError: imageProvider != null
+                ? (_, _) {}
+                : null,
+          ),
         ),
-      ),
+        const SizedBox(height: AppSpacing.xs),
+        AppButton.text(
+          text: context.strings.changeGroupIcon,
+          onPressed: () => _pickIcon(context),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        AppText.headlineSmall(
+          group.name ?? context.strings.groupDetails,
+          color: context.colorScheme.onSurface,
+          textAlign: TextAlign.center,
+        ),
+        if (group.description != null && group.description!.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.xs),
+          AppText.bodyMedium(
+            group.description!,
+            color: context.colorScheme.onSurfaceVariant,
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ],
     );
   }
 }
@@ -331,10 +288,7 @@ class _MemberSection extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
-        Material(
-          color: context.colorScheme.surfaceContainer,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          clipBehavior: Clip.antiAlias,
+        AppCard.outlined(
           child: members.isEmpty
               ? Padding(
                   padding: const EdgeInsets.all(AppSpacing.md),
@@ -434,10 +388,7 @@ class _InviteCodeSection extends StatelessWidget {
           color: context.colorScheme.onSurface,
         ),
         const SizedBox(height: AppSpacing.sm),
-        Material(
-          color: context.colorScheme.surfaceContainer,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          clipBehavior: Clip.antiAlias,
+        AppCard.outlined(
           child: AppListTile(
             leadingIcon: Icons.share_rounded,
             title: context.strings.shareInviteLink,
@@ -473,10 +424,7 @@ class _DangerZone extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: context.colorScheme.surfaceContainer,
-      borderRadius: BorderRadius.circular(AppRadius.lg),
-      clipBehavior: Clip.antiAlias,
+    return AppCard.outlined(
       child: ListTileTheme(
         textColor: context.colorScheme.error,
         iconColor: context.colorScheme.error,

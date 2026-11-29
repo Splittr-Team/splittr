@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:sky_architecture/sky_architecture.dart';
 import 'package:splittr/features/profile/domain/entities/profile.dart';
-import 'package:splittr/features/profile/domain/entities/user_settings.dart';
+import 'package:splittr/features/profile/domain/entities/profile_settings.dart';
 
 abstract interface class ProfileRepository {
   FutureEitherFailure<Profile> getProfile();
@@ -12,11 +12,11 @@ abstract interface class ProfileRepository {
     String? defaultCurrency,
   });
 
-  FutureEitherFailure<Profile> updateAvatar(File file);
+  FutureEitherFailure<Profile> uploadAvatar(File file);
 
-  FutureEitherFailure<UserSettings> getProfileSettings();
+  FutureEitherFailure<ProfileSettings> getProfileSettings();
 
-  FutureEitherFailure<UserSettings> updateProfileSettings({
+  FutureEitherFailure<ProfileSettings> updateProfileSettings({
     bool? autoAcceptFriendRequests,
   });
 }

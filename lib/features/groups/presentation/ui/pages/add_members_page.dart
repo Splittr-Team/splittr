@@ -194,8 +194,8 @@ class AddMembersPage extends BasePage<GroupBloc, GroupState> {
                               backgroundColor: context.colorScheme.primary,
                             ),
                             child: const SizedBox(
-                              height: AppSpacing.md + AppSpacing.xs,
-                              width: AppSpacing.md + AppSpacing.xs,
+                              height: 20,
+                              width: 20,
                               child: AppProgressIndicator.circular(),
                             ),
                           )

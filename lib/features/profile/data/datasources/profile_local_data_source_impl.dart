@@ -1,32 +1,52 @@
 import 'package:injectable/injectable.dart';
+import 'package:sky_storage_isar/sky_storage_isar.dart';
 import 'package:splittr/features/profile/data/datasources/profile_local_data_source.dart';
-import 'package:splittr/features/profile/data/models/profile_model.dart';
-import 'package:splittr/features/profile/data/models/user_settings_model.dart';
+import 'package:splittr/features/profile/data/models/profile_isar_model.dart';
+import 'package:splittr/features/profile/data/models/profile_settings_isar_model.dart';
 
 @LazySingleton(as: ProfileLocalDataSource)
-final class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
-  ProfileModel? _cachedProfile;
-  UserSettingsModel? _cachedSettings;
+class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
+  ProfileLocalDataSourceImpl(this._isar);
+
+  final Isar _isar;
 
   @override
-  ProfileModel? getCachedProfile() => _cachedProfile;
-
-  @override
-  void cacheProfile(ProfileModel profile) {
-    _cachedProfile = profile;
+  Future<ProfileIsarModel?> getProfile() async {
+    return _isar.profileIsarModels.where().findFirst();
   }
 
   @override
-  UserSettingsModel? getCachedSettings() => _cachedSettings;
-
-  @override
-  void cacheSettings(UserSettingsModel settings) {
-    _cachedSettings = settings;
+  Future<void> saveProfile(ProfileIsarModel profile) async {
+    await _isar.writeTxn(() async {
+      await _isar.profileIsarModels.clear();
+      await _isar.profileIsarModels.put(profile);
+    });
   }
 
   @override
-  void clearCache() {
-    _cachedProfile = null;
-    _cachedSettings = null;
+  Future<void> deleteProfile() async {
+    await _isar.writeTxn(() async {
+      await _isar.profileIsarModels.clear();
+    });
+  }
+
+  @override
+  Future<ProfileSettingsIsarModel?> getProfileSettings() async {
+    return _isar.profileSettingsIsarModels.where().findFirst();
+  }
+
+  @override
+  Future<void> saveProfileSettings(ProfileSettingsIsarModel settings) async {
+    await _isar.writeTxn(() async {
+      await _isar.profileSettingsIsarModels.clear();
+      await _isar.profileSettingsIsarModels.put(settings);
+    });
+  }
+
+  @override
+  Future<void> deleteProfileSettings() async {
+    await _isar.writeTxn(() async {
+      await _isar.profileSettingsIsarModels.clear();
+    });
   }
 }

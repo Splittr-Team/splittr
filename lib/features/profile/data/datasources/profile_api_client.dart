@@ -4,9 +4,9 @@ import 'package:injectable/injectable.dart';
 import 'package:retrofit/retrofit.dart';
 import 'package:sky_network/sky_network.dart';
 import 'package:splittr/features/profile/data/models/profile_model.dart';
+import 'package:splittr/features/profile/data/models/profile_settings_model.dart';
+import 'package:splittr/features/profile/data/models/update_profile_settings_payload.dart';
 import 'package:splittr/features/profile/data/models/update_user_payload.dart';
-import 'package:splittr/features/profile/data/models/update_user_settings_payload.dart';
-import 'package:splittr/features/profile/data/models/user_settings_model.dart';
 
 part 'profile_api_client.g.dart';
 
@@ -24,13 +24,13 @@ abstract class ProfileApiClient {
 
   @POST('/me/avatar')
   @MultiPart()
-  Future<ProfileModel> updateAvatar(@Part(name: 'file') File file);
+  Future<ProfileModel> uploadAvatar(@Part(name: 'file') File file);
 
   @GET('/me/settings')
-  Future<UserSettingsModel> getProfileSettings();
+  Future<ProfileSettingsModel> getProfileSettings();
 
   @PATCH('/me/settings')
-  Future<UserSettingsModel> updateProfileSettings(
-    @Body() UpdateUserSettingsPayload payload,
+  Future<ProfileSettingsModel> updateProfileSettings(
+    @Body() UpdateProfileSettingsPayload payload,
   );
 }

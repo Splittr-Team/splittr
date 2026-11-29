@@ -4,9 +4,9 @@ import 'package:injectable/injectable.dart';
 import 'package:splittr/features/profile/data/datasources/profile_api_client.dart';
 import 'package:splittr/features/profile/data/datasources/profile_remote_data_source.dart';
 import 'package:splittr/features/profile/data/models/profile_model.dart';
+import 'package:splittr/features/profile/data/models/profile_settings_model.dart';
+import 'package:splittr/features/profile/data/models/update_profile_settings_payload.dart';
 import 'package:splittr/features/profile/data/models/update_user_payload.dart';
-import 'package:splittr/features/profile/data/models/update_user_settings_payload.dart';
-import 'package:splittr/features/profile/data/models/user_settings_model.dart';
 
 @LazySingleton(as: ProfileRemoteDataSource)
 final class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
@@ -22,14 +22,14 @@ final class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
       _apiClient.updateProfile(payload);
 
   @override
-  Future<ProfileModel> updateAvatar(File file) => _apiClient.updateAvatar(file);
+  Future<ProfileModel> uploadAvatar(File file) => _apiClient.uploadAvatar(file);
 
   @override
-  Future<UserSettingsModel> getProfileSettings() =>
+  Future<ProfileSettingsModel> getProfileSettings() =>
       _apiClient.getProfileSettings();
 
   @override
-  Future<UserSettingsModel> updateProfileSettings(
-    UpdateUserSettingsPayload payload,
+  Future<ProfileSettingsModel> updateProfileSettings(
+    UpdateProfileSettingsPayload payload,
   ) => _apiClient.updateProfileSettings(payload);
 }

@@ -5,7 +5,7 @@ import 'package:sky_architecture/sky_architecture.dart';
 import 'package:sky_bloc/sky_bloc.dart';
 import 'package:sky_design_system/sky_design_system.dart';
 import 'package:sky_router/sky_router.dart';
-import 'package:splittr/core/presentation/widgets/media_picker_widget.dart';
+import 'package:splittr/core/presentation/widgets/widgets.dart';
 import 'package:splittr/di/injection.dart';
 import 'package:splittr/features/groups/presentation/blocs/create_group/create_group_bloc.dart';
 import 'package:splittr/utils/extensions/l10n_extensions.dart';
@@ -19,16 +19,8 @@ class CreateGroupBottomSheet extends StatelessWidget {
       create: (context) => getIt<CreateGroupBloc>(),
       child: BlocListener<CreateGroupBloc, CreateGroupState>(
         listener: (context, state) => switch (state) {
-          OnCreateGroupSuccess(:final iconUploadErrorMessage) => () {
-            if (iconUploadErrorMessage != null) {
-              AppSnackBar.show(
-                context,
-                message: iconUploadErrorMessage,
-                isError: true,
-              );
-            }
-            RouteHandler.pop<void>(context);
-          }(),
+          OnCreateGroupSuccess(:final iconUploadErrorMessage) =>
+            _handleCreateGroupSuccess(context, iconUploadErrorMessage),
           OnFailure(:final failure) => AppSnackBar.show(
             context,
             message: failure.message,
@@ -40,10 +32,35 @@ class CreateGroupBottomSheet extends StatelessWidget {
       ),
     );
   }
+
+  void _handleCreateGroupSuccess(
+    BuildContext context,
+    String? iconUploadErrorMessage,
+  ) {
+    if (iconUploadErrorMessage != null && iconUploadErrorMessage.isNotEmpty) {
+      AppSnackBar.show(
+        context,
+        message: iconUploadErrorMessage,
+        isError: true,
+      );
+    }
+    RouteHandler.pop<void>(context);
+  }
 }
 
 class _BottomSheetBody extends StatelessWidget {
   const _BottomSheetBody();
+
+  Future<void> _pickIcon(BuildContext context) async {
+    final file = await AppMediaPicker.show(
+      context,
+      maxFileSize: const .mb(2),
+      sheetTitle: context.strings.changeGroupIcon,
+    );
+    if (file != null && context.mounted) {
+      getBloc<CreateGroupBloc>(context).groupIconChanged(groupIcon: file);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -55,45 +72,27 @@ class _BottomSheetBody extends StatelessWidget {
           child: BlocSelector<CreateGroupBloc, CreateGroupState, File?>(
             selector: (state) => state.store.groupIcon,
             builder: (context, groupIcon) {
-              return MediaPickerWidget(
-                maxSizeBytes: 2 * 1024 * 1024,
-                sheetTitle: context.strings.changeGroupIcon,
-                onImagePicked: (file) {
-                  getBloc<CreateGroupBloc>(
-                    context,
-                  ).groupIconChanged(groupIcon: file);
-                },
-                builder: (context, showPicker) {
-                  return Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      GestureDetector(
-                        onTap: showPicker,
-                        child: CircleAvatar(
-                          radius: AppRadius.xxl,
-                          backgroundColor: context.colorScheme.primaryContainer,
-                          backgroundImage: groupIcon != null
-                              ? FileImage(groupIcon)
-                              : null,
-                          child: groupIcon == null
-                              ? Icon(
-                                  Icons.group_outlined,
-                                  size: AppSpacing.xxl,
-                                  color: context.colorScheme.onPrimaryContainer,
-                                )
-                              : null,
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      AppButton.text(
-                        text: groupIcon == null
-                            ? context.strings.changeGroupIcon
-                            : context.strings.changePhoto,
-                        onPressed: showPicker,
-                      ),
-                    ],
-                  );
-                },
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  GestureDetector(
+                    onTap: () => _pickIcon(context),
+                    child: AppAvatar.icon(
+                      icon: Icons.group_rounded,
+                      radius: AppRadius.xxl,
+                      backgroundImage: groupIcon != null
+                          ? FileImage(groupIcon)
+                          : null,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  AppButton.text(
+                    text: groupIcon == null
+                        ? context.strings.changeGroupIcon
+                        : context.strings.changePhoto,
+                    onPressed: () => _pickIcon(context),
+                  ),
+                ],
               );
             },
           ),

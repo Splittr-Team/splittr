@@ -67,7 +67,7 @@ final class CreateGroupBloc
     );
   }
 
-  FutureOr<void> _onCreateGroupButtonClicked(
+  Future<void> _onCreateGroupButtonClicked(
     _CreateGroupButtonClicked event,
     Emitter<CreateGroupState> emit,
   ) async {
@@ -75,29 +75,17 @@ final class CreateGroupBloc
 
     final result = await _createGroupUseCase.call(
       CreateGroupParams(
-        name: state.store.groupName,
-        description: state.store.groupDescription,
+        name: state.store.groupName.trim(),
+        description: state.store.groupDescription.trim(),
       ),
     );
 
     await result.fold(
       (failure) async => handleFailure(emit: emit, failure: failure),
       (group) async {
-        String? iconUploadErrorMessage;
-        final iconFile = state.store.groupIcon;
-        final groupId = group.id;
-        if (iconFile != null && groupId != null) {
-          final iconResult = await _uploadGroupIconUseCase.call(
-            UploadGroupIconParams(
-              groupId: groupId,
-              file: iconFile,
-            ),
-          );
-          iconResult.fold(
-            (failure) => iconUploadErrorMessage = failure.message,
-            (_) {},
-          );
-        }
+        final iconUploadErrorMessage = await _uploadGroupIconIfPresent(
+          group.id,
+        );
 
         emit(
           CreateGroupState.onCreateGroupSuccess(
@@ -107,6 +95,17 @@ final class CreateGroupBloc
         );
       },
     );
+  }
+
+  Future<String?> _uploadGroupIconIfPresent(String? groupId) async {
+    final iconFile = state.store.groupIcon;
+    if (iconFile == null || groupId == null) return null;
+
+    final iconResult = await _uploadGroupIconUseCase.call(
+      UploadGroupIconParams(groupId: groupId, file: iconFile),
+    );
+
+    return iconResult.getLeft().toNullable()?.message;
   }
 
   void groupNameChanged({required String groupName}) {

@@ -8,13 +8,13 @@ class _ProfileForm extends StatelessWidget {
     return BlocBuilder<ProfileBloc, ProfileState>(
       builder: (context, state) {
         final profile = state.store.profile;
-        final settings = state.store.settings;
         final isEditMode = state.store.isEditMode;
         final bloc = getBloc<ProfileBloc>(context);
 
         return AppRefreshIndicator(
           onRefresh: () async {
             bloc.started(noParams);
+            getBloc<ProfileSettingsBloc>(context).started(noParams);
           },
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -45,10 +45,7 @@ class _ProfileForm extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: AppSpacing.sm),
-              Material(
-                color: context.colorScheme.surfaceContainer,
-                borderRadius: BorderRadius.circular(AppRadius.lg),
-                clipBehavior: Clip.antiAlias,
+              AppCard.outlined(
                 child: !isEditMode
                     ? Column(
                         children: [
@@ -74,7 +71,7 @@ class _ProfileForm extends StatelessWidget {
                             subtitle:
                                 profile?.defaultCurrency?.isNotEmpty == true
                                 ? profile!.defaultCurrency!
-                                : 'USD',
+                                : 'INR',
                           ),
                         ],
                       )
@@ -84,7 +81,7 @@ class _ProfileForm extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             AppTextField(
-                              initialValue: state.store.draftName,
+                              initialValue: state.store.form?.name,
                               labelText: context.strings.fullName,
                               hintText: context.strings.enterYourFullName,
                               prefixIcon: const AppIcon.md(
@@ -94,7 +91,7 @@ class _ProfileForm extends StatelessWidget {
                             ),
                             const SizedBox(height: AppSpacing.md),
                             AppTextField(
-                              initialValue: state.store.draftCurrency,
+                              initialValue: state.store.form?.currency,
                               labelText: context.strings.defaultCurrency,
                               hintText: context.strings.currencyHintText,
                               prefixIcon: const AppIcon.md(
@@ -141,26 +138,29 @@ class _ProfileForm extends StatelessWidget {
 
               // Preferences Section
               AppText.titleMedium(
-                'Preferences',
+                context.strings.preferences,
                 color: context.colorScheme.onSurface,
               ),
               const SizedBox(height: AppSpacing.sm),
-              Material(
-                color: context.colorScheme.surfaceContainer,
-                borderRadius: BorderRadius.circular(AppRadius.lg),
-                clipBehavior: Clip.antiAlias,
-                child: AppListTile(
-                  leadingIcon: Icons.person_add_outlined,
-                  title: context.strings.autoAcceptFriendRequests,
-                  subtitle: context.strings.autoAcceptFriendRequestsSubtitle,
-                  trailingWidget: AppSwitch(
-                    value: settings?.autoAcceptFriendRequests ?? false,
-                    onChanged: (val) {
-                      bloc.updateSettings(
-                        autoAcceptFriendRequests: val,
-                      );
-                    },
-                  ),
+              AppCard.outlined(
+                child: BlocBuilder<ProfileSettingsBloc, ProfileSettingsState>(
+                  builder: (context, settingsState) {
+                    final settings = settingsState.store.settings;
+                    return AppListTile(
+                      leadingIcon: Icons.person_add_outlined,
+                      title: context.strings.autoAcceptFriendRequests,
+                      subtitle:
+                          context.strings.autoAcceptFriendRequestsSubtitle,
+                      trailingWidget: AppSwitch(
+                        value: settings?.autoAcceptFriendRequests ?? false,
+                        onChanged: (val) {
+                          getBloc<ProfileSettingsBloc>(context).updateSettings(
+                            autoAcceptFriendRequests: val,
+                          );
+                        },
+                      ),
+                    );
+                  },
                 ),
               ),
               const SizedBox(height: AppSpacing.xxl),
@@ -181,97 +181,54 @@ class _ProfileHeader extends StatelessWidget {
   final Profile? profile;
   final ValueChanged<File> onAvatarPicked;
 
-  @override
-  Widget build(BuildContext context) {
-    return MediaPickerWidget(
+  Future<void> _pickAvatar(BuildContext context) async {
+    final file = await AppMediaPicker.show(
+      context,
       sheetTitle: context.strings.changePhoto,
-      onImagePicked: onAvatarPicked,
-      builder: (context, showPicker) {
-        return Column(
-          children: [
-            _EditableAvatar(
-              imageUrl: profile?.avatarUrl,
-              onTap: showPicker,
-            ),
-            const SizedBox(height: AppSpacing.md),
-            AppText.headlineSmall(
-              profile?.name?.isNotEmpty == true
-                  ? profile!.name!
-                  : context.strings.user,
-              color: context.colorScheme.onSurface,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            AppText.bodyMedium(
-              profile?.email?.isNotEmpty == true ? profile!.email! : '—',
-              color: context.colorScheme.onSurfaceVariant,
-              textAlign: TextAlign.center,
-            ),
-          ],
-        );
-      },
     );
+    if (file != null) {
+      onAvatarPicked(file);
+    }
   }
-}
-
-class _EditableAvatar extends StatelessWidget {
-  const _EditableAvatar({
-    required this.onTap,
-    this.imageUrl,
-  });
-
-  static const double _radius = AppRadius.xxl;
-  static const double _diameter = _radius * 2;
-
-  final VoidCallback onTap;
-  final String? imageUrl;
 
   @override
   Widget build(BuildContext context) {
-    final imageProvider = switch (imageUrl) {
+    final imageProvider = switch (profile?.avatarUrl) {
       final url? when url.isNotEmpty => NetworkImage(url),
       _ => null,
     };
 
-    return GestureDetector(
-      onTap: onTap,
-      child: SizedBox.square(
-        dimension: _diameter,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Positioned.fill(
-              child: AppAvatar.icon(
-                icon: Icons.person,
-                radius: _radius,
-                backgroundImage: imageProvider,
-                onBackgroundImageError: imageProvider != null
-                    ? (_, _) {}
-                    : null,
-              ),
-            ),
-            Align(
-              alignment: Alignment.bottomRight,
-              child: Container(
-                padding: const EdgeInsets.all(AppSpacing.xs),
-                decoration: BoxDecoration(
-                  color: context.colorScheme.primary,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: context.colorScheme.surfaceContainerLowest,
-                    width: 2,
-                  ),
-                ),
-                child: Icon(
-                  Icons.add_a_photo,
-                  size: 14,
-                  color: context.colorScheme.onPrimary,
-                ),
-              ),
-            ),
-          ],
+    return Column(
+      children: [
+        GestureDetector(
+          onTap: () => _pickAvatar(context),
+          child: AppAvatar.icon(
+            icon: Icons.person,
+            radius: AppRadius.xxl,
+            backgroundImage: imageProvider,
+            onBackgroundImageError: imageProvider != null ? (_, _) {} : null,
+          ),
         ),
-      ),
+        const SizedBox(height: AppSpacing.xs),
+        AppButton.text(
+          text: context.strings.changePhoto,
+          onPressed: () => _pickAvatar(context),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        AppText.headlineSmall(
+          profile?.name?.isNotEmpty == true
+              ? profile!.name!
+              : context.strings.user,
+          color: context.colorScheme.onSurface,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        AppText.bodyMedium(
+          profile?.email?.isNotEmpty == true ? profile!.email! : '—',
+          color: context.colorScheme.onSurfaceVariant,
+          textAlign: TextAlign.center,
+        ),
+      ],
     );
   }
 }

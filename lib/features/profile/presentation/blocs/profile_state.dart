@@ -24,9 +24,9 @@ sealed class ProfileState extends BaseState with _$ProfileState {
     required ProfileStateStore store,
   }) = OnProfileUpdated;
 
-  const factory ProfileState.onDraftChanged({
+  const factory ProfileState.onFormChanged({
     required ProfileStateStore store,
-  }) = OnDraftChanged;
+  }) = OnFormChanged;
 
   @override
   BaseState getFailureState({required Failure failure}) =>
@@ -41,36 +41,46 @@ sealed class ProfileState extends BaseState with _$ProfileState {
 }
 
 @freezed
+class ProfileFormData with _$ProfileFormData {
+  const ProfileFormData({
+    required this.name,
+    required this.currency,
+  });
+
+  factory ProfileFormData.fromProfile(Profile? profile) => ProfileFormData(
+    name: profile?.name ?? '',
+    currency: profile?.defaultCurrency ?? 'INR',
+  );
+
+  @override
+  final String name;
+  @override
+  final String currency;
+
+  bool get isValid => name.trim().isNotEmpty && currency.trim().isNotEmpty;
+
+  bool hasChanges(Profile? profile) =>
+      name.trim() != (profile?.name ?? '') ||
+      currency.trim() != (profile?.defaultCurrency ?? 'INR');
+}
+
+@freezed
 class ProfileStateStore with _$ProfileStateStore {
   const ProfileStateStore({
     this.loading = false,
-    this.isEditMode = false,
     this.profile,
-    this.settings,
-    this.draftName,
-    this.draftCurrency,
+    this.form,
   });
 
   @override
   final bool loading;
   @override
-  final bool isEditMode;
-  @override
   final Profile? profile;
   @override
-  final UserSettings? settings;
-  @override
-  final String? draftName;
-  @override
-  final String? draftCurrency;
+  final ProfileFormData? form;
 
-  bool get hasChanges =>
-      (draftName?.trim() != (profile?.name ?? '')) ||
-      (draftCurrency?.trim() != (profile?.defaultCurrency ?? 'USD'));
+  bool get isEditMode => form != null;
 
-  bool get isFormValid =>
-      (draftName?.trim().isNotEmpty ?? false) &&
-      (draftCurrency?.trim().isNotEmpty ?? false);
-
-  bool get canSave => !loading && isFormValid && hasChanges;
+  bool get canSave =>
+      !loading && form != null && form!.isValid && form!.hasChanges(profile);
 }

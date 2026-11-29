@@ -345,6 +345,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileDetails => 'Profile Details';
 
   @override
+  String get preferences => 'Preferences';
+
+  @override
   String get editDetails => 'Edit details';
 
   @override

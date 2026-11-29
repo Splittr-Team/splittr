@@ -1230,10 +1230,10 @@ packages:
     dependency: "direct main"
     description:
       name: sky_media_kit
-      sha256: c5b8157251beaf9fa6c409c4e2a6b4c49615aad8e2b4b13423f22afec84ce3f5
+      sha256: cfa92b864df1f93158be78b97cfd58a77374f43e30ba9c272b39b083307ef94b
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.1"
+    version: "0.1.2"
   sky_network:
     dependency: "direct main"
     description:

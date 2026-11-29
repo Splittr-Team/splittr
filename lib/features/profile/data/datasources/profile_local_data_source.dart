@@ -1,14 +1,16 @@
-import 'package:splittr/features/profile/data/models/profile_model.dart';
-import 'package:splittr/features/profile/data/models/user_settings_model.dart';
+import 'package:splittr/features/profile/data/models/profile_isar_model.dart';
+import 'package:splittr/features/profile/data/models/profile_settings_isar_model.dart';
 
 abstract interface class ProfileLocalDataSource {
-  ProfileModel? getCachedProfile();
+  Future<ProfileIsarModel?> getProfile();
 
-  void cacheProfile(ProfileModel profile);
+  Future<void> saveProfile(ProfileIsarModel profile);
 
-  UserSettingsModel? getCachedSettings();
+  Future<void> deleteProfile();
 
-  void cacheSettings(UserSettingsModel settings);
+  Future<ProfileSettingsIsarModel?> getProfileSettings();
 
-  void clearCache();
+  Future<void> saveProfileSettings(ProfileSettingsIsarModel settings);
+
+  Future<void> deleteProfileSettings();
 }
