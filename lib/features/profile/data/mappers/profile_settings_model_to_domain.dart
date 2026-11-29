@@ -6,7 +6,3 @@ extension ProfileSettingsModelX on ProfileSettingsModel {
     autoAcceptFriendRequests: autoAcceptFriendRequests,
   );
 }
-
-extension ProfileSettingsModelListX on List<ProfileSettingsModel> {
-  List<ProfileSettings> toDomain() => map((e) => e.toDomain()).toList();
-}

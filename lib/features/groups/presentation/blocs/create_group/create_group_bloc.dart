@@ -120,7 +120,7 @@ final class CreateGroupBloc
     );
   }
 
-  void groupIconChanged({required File? groupIcon}) {
+  void groupIconChanged({required File groupIcon}) {
     add(CreateGroupEvent.groupIconChanged(groupIcon: groupIcon));
   }
 

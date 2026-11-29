@@ -6,7 +6,3 @@ extension ProfileSettingsIsarModelX on ProfileSettingsIsarModel {
     autoAcceptFriendRequests: autoAcceptFriendRequests,
   );
 }
-
-extension ProfileSettingsIsarModelListX on List<ProfileSettingsIsarModel> {
-  List<ProfileSettings> toDomain() => map((e) => e.toDomain()).toList();
-}

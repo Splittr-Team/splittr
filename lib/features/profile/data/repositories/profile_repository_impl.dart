@@ -6,8 +6,6 @@ import 'package:sky_network/sky_network.dart';
 import 'package:splittr/features/profile/data/datasources/profile_local_data_source.dart';
 import 'package:splittr/features/profile/data/datasources/profile_remote_data_source.dart';
 import 'package:splittr/features/profile/data/mappers/profile_mappers.dart';
-import 'package:splittr/features/profile/data/models/update_profile_settings_payload.dart';
-import 'package:splittr/features/profile/data/models/update_user_payload.dart';
 import 'package:splittr/features/profile/domain/entities/profile.dart';
 import 'package:splittr/features/profile/domain/entities/profile_settings.dart';
 import 'package:splittr/features/profile/domain/repositories/profile_repository.dart';
@@ -50,12 +48,11 @@ final class ProfileRepositoryImpl implements ProfileRepository {
     String? name,
     String? defaultCurrency,
   }) async {
-    final payload = UpdateUserPayload(
-      name: name,
-      defaultCurrency: defaultCurrency,
-    );
     final result = await _apiCallHandler.handle(
-      () => _remoteDataSource.updateProfile(payload),
+      () => _remoteDataSource.updateProfile(
+        name: name,
+        defaultCurrency: defaultCurrency,
+      ),
     );
 
     return result.fold(
@@ -107,11 +104,10 @@ final class ProfileRepositoryImpl implements ProfileRepository {
   FutureEitherFailure<ProfileSettings> updateProfileSettings({
     bool? autoAcceptFriendRequests,
   }) async {
-    final payload = UpdateProfileSettingsPayload(
-      autoAcceptFriendRequests: autoAcceptFriendRequests,
-    );
     final result = await _apiCallHandler.handle(
-      () => _remoteDataSource.updateProfileSettings(payload),
+      () => _remoteDataSource.updateProfileSettings(
+        autoAcceptFriendRequests: autoAcceptFriendRequests,
+      ),
     );
 
     return result.fold(

@@ -4,7 +4,9 @@ part 'profile_isar_model.g.dart';
 
 @collection
 class ProfileIsarModel with IsarCacheable {
-  Id isarId = Isar.autoIncrement;
+  static const int singletonId = 0;
+
+  Id isarId = singletonId;
 
   @Index(unique: true, replace: true)
   String? id;

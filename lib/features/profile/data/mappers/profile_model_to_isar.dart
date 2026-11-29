@@ -3,6 +3,7 @@ import 'package:splittr/features/profile/data/models/profile_model.dart';
 
 extension ProfileModelToIsarX on ProfileModel {
   ProfileIsarModel toIsar() => ProfileIsarModel()
+    ..isarId = ProfileIsarModel.singletonId
     ..id = id
     ..email = email
     ..name = name
@@ -11,8 +12,4 @@ extension ProfileModelToIsarX on ProfileModel {
     ..createdAt = createdAt
     ..updatedAt = updatedAt
     ..lastSyncedAt = DateTime.now();
-}
-
-extension ProfileModelListToIsarX on List<ProfileModel> {
-  List<ProfileIsarModel> toIsar() => map((e) => e.toIsar()).toList();
 }

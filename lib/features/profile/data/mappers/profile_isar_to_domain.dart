@@ -12,7 +12,3 @@ extension ProfileIsarModelX on ProfileIsarModel {
     updatedAt: updatedAt,
   );
 }
-
-extension ProfileIsarModelListX on List<ProfileIsarModel> {
-  List<Profile> toDomain() => map((e) => e.toDomain()).toList();
-}

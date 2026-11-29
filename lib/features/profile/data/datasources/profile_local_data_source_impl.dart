@@ -12,13 +12,12 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
 
   @override
   Future<ProfileIsarModel?> getProfile() async {
-    return _isar.profileIsarModels.where().findFirst();
+    return _isar.profileIsarModels.get(ProfileIsarModel.singletonId);
   }
 
   @override
   Future<void> saveProfile(ProfileIsarModel profile) async {
     await _isar.writeTxn(() async {
-      await _isar.profileIsarModels.clear();
       await _isar.profileIsarModels.put(profile);
     });
   }
@@ -26,19 +25,20 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
   @override
   Future<void> deleteProfile() async {
     await _isar.writeTxn(() async {
-      await _isar.profileIsarModels.clear();
+      await _isar.profileIsarModels.delete(ProfileIsarModel.singletonId);
     });
   }
 
   @override
   Future<ProfileSettingsIsarModel?> getProfileSettings() async {
-    return _isar.profileSettingsIsarModels.where().findFirst();
+    return _isar.profileSettingsIsarModels.get(
+      ProfileSettingsIsarModel.singletonId,
+    );
   }
 
   @override
   Future<void> saveProfileSettings(ProfileSettingsIsarModel settings) async {
     await _isar.writeTxn(() async {
-      await _isar.profileSettingsIsarModels.clear();
       await _isar.profileSettingsIsarModels.put(settings);
     });
   }
@@ -46,7 +46,9 @@ class ProfileLocalDataSourceImpl implements ProfileLocalDataSource {
   @override
   Future<void> deleteProfileSettings() async {
     await _isar.writeTxn(() async {
-      await _isar.profileSettingsIsarModels.clear();
+      await _isar.profileSettingsIsarModels.delete(
+        ProfileSettingsIsarModel.singletonId,
+      );
     });
   }
 }

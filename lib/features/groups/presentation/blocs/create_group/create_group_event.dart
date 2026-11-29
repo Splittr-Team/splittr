@@ -12,7 +12,7 @@ class CreateGroupEvent extends BaseEvent with _$CreateGroupEvent {
   }) = _GroupDescriptionChanged;
 
   const factory CreateGroupEvent.groupIconChanged({
-    required File? groupIcon,
+    required File groupIcon,
   }) = _GroupIconChanged;
 
   const factory CreateGroupEvent.createGroupButtonClicked() =

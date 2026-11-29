@@ -12,7 +12,3 @@ extension ProfileModelX on ProfileModel {
     updatedAt: updatedAt,
   );
 }
-
-extension ProfileModelListX on List<ProfileModel> {
-  List<Profile> toDomain() => map((e) => e.toDomain()).toList();
-}

@@ -18,8 +18,16 @@ final class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
   Future<ProfileModel> getProfile() => _apiClient.getProfile();
 
   @override
-  Future<ProfileModel> updateProfile(UpdateUserPayload payload) =>
-      _apiClient.updateProfile(payload);
+  Future<ProfileModel> updateProfile({
+    String? name,
+    String? defaultCurrency,
+  }) =>
+      _apiClient.updateProfile(
+        UpdateUserPayload(
+          name: name,
+          defaultCurrency: defaultCurrency,
+        ),
+      );
 
   @override
   Future<ProfileModel> uploadAvatar(File file) => _apiClient.uploadAvatar(file);
@@ -29,7 +37,12 @@ final class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
       _apiClient.getProfileSettings();
 
   @override
-  Future<ProfileSettingsModel> updateProfileSettings(
-    UpdateProfileSettingsPayload payload,
-  ) => _apiClient.updateProfileSettings(payload);
+  Future<ProfileSettingsModel> updateProfileSettings({
+    bool? autoAcceptFriendRequests,
+  }) =>
+      _apiClient.updateProfileSettings(
+        UpdateProfileSettingsPayload(
+          autoAcceptFriendRequests: autoAcceptFriendRequests,
+        ),
+      );
 }
