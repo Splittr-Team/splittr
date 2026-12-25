@@ -4,6 +4,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:sky_architecture/sky_architecture.dart';
 import 'package:sky_bloc/sky_bloc.dart';
+import 'package:splittr/features/auth/domain/entities/auth_error_codes.dart';
+import 'package:splittr/features/auth/domain/usecases/login_with_google_usecase.dart';
 import 'package:splittr/features/auth/domain/usecases/sign_up_with_email_usecase.dart';
 
 part 'sign_up_bloc.freezed.dart';
@@ -12,10 +14,13 @@ part 'sign_up_state.dart';
 
 @injectable
 class SignUpBloc extends BaseBloc<SignUpEvent, SignUpState, NoParams> {
-  SignUpBloc(this._signUpWithEmailUseCase)
-    : super(const SignUpState.initial(store: SignUpStateStore()));
+  SignUpBloc(
+    this._signUpWithEmailUseCase,
+    this._loginWithGoogleUseCase,
+  ) : super(const SignUpState.initial(store: SignUpStateStore()));
 
   final SignUpWithEmailUseCase _signUpWithEmailUseCase;
+  final LoginWithGoogleUseCase _loginWithGoogleUseCase;
 
   @override
   void handleEvents() {
@@ -25,6 +30,7 @@ class SignUpBloc extends BaseBloc<SignUpEvent, SignUpState, NoParams> {
     on<_PasswordChanged>(_onPasswordChanged);
     on<_ConfirmPasswordChanged>(_onConfirmPasswordChanged);
     on<_SignUpClicked>(_onSignUpClicked);
+    on<_GoogleSignInClicked>(_onGoogleSignInClicked);
   }
 
   FutureOr<void> _onStarted(_Started event, Emitter<SignUpState> emit) {}
@@ -117,7 +123,35 @@ class SignUpBloc extends BaseBloc<SignUpEvent, SignUpState, NoParams> {
     add(SignUpEvent.confirmPasswordChanged(confirmPassword: confirmPassword));
   }
 
+  FutureOr<void> _onGoogleSignInClicked(
+    _GoogleSignInClicked event,
+    Emitter<SignUpState> emit,
+  ) async {
+    changeLoadingState(emit: emit, loading: true);
+
+    final result = await _loginWithGoogleUseCase.call(noParams);
+
+    result.fold(
+      (failure) {
+        if (failure.code == AuthErrorCodes.signInCancelled) {
+          changeLoadingState(emit: emit, loading: false);
+          return;
+        }
+        handleFailure(emit: emit, failure: failure);
+      },
+      (_) => emit(
+        SignUpState.onSignUpSuccess(
+          store: state.store.copyWith(loading: false),
+        ),
+      ),
+    );
+  }
+
   void signUpClicked() {
     add(const SignUpEvent.signUpClicked());
+  }
+
+  void googleSignInClicked() {
+    add(const SignUpEvent.googleSignInClicked());
   }
 }

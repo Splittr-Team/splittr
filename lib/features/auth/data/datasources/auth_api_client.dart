@@ -21,6 +21,9 @@ abstract class AuthApiClient {
   @GET('/me')
   Future<UserModel> getMe();
 
+  @DELETE('/me')
+  Future<void> deleteMe();
+
   @PATCH('/me')
   Future<UserModel> updateMe(@Body() UpdateUserPayload body);
 

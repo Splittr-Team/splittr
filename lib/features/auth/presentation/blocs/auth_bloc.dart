@@ -6,9 +6,9 @@ import 'package:sky_architecture/sky_architecture.dart';
 import 'package:sky_bloc/sky_bloc.dart';
 import 'package:splittr/features/app_config/domain/stores/app_config_store.dart';
 import 'package:splittr/features/app_config/domain/usecases/get_app_config_use_case.dart';
+import 'package:splittr/features/auth/domain/entities/auth_session.dart';
 import 'package:splittr/features/auth/domain/entities/user.dart';
 import 'package:splittr/features/auth/domain/usecases/check_auth_status_usecase.dart';
-import 'package:splittr/features/auth/domain/usecases/login_as_guest_usecase.dart';
 import 'package:splittr/features/auth/domain/usecases/logout_usecase.dart';
 import 'package:splittr/features/auth/domain/usecases/watch_auth_state_usecase.dart';
 
@@ -22,30 +22,27 @@ class AuthBloc extends BaseBloc<AuthEvent, AuthState, NoParams> {
     this._checkAuthStatusUseCase,
     this._logoutUseCase,
     this._watchAuthStateUseCase,
-    this._loginAsGuestUseCase,
     this._getAppConfigUseCase,
     this._appConfigStore,
-  ) : super(const AuthState.loading()) {
-    _authStateStreamSubscription = _watchAuthStateUseCase
+  ) : super(const AuthState.initial()) {
+    _authSessionSubscription = _watchAuthStateUseCase
         .call(noParams)
-        .listen(authStateChanged);
+        .listen(authSessionChanged);
   }
 
   final CheckAuthStatusUseCase _checkAuthStatusUseCase;
   final LogoutUseCase _logoutUseCase;
   final WatchAuthStateUseCase _watchAuthStateUseCase;
-  final LoginAsGuestUseCase _loginAsGuestUseCase;
   final GetAppConfigUseCase _getAppConfigUseCase;
   final AppConfigStore _appConfigStore;
 
-  StreamSubscription<Option<User>>? _authStateStreamSubscription;
+  StreamSubscription<AuthSession>? _authSessionSubscription;
 
   @override
   void handleEvents() {
     on<_Started>(_onStarted);
     on<_LoggedOut>(_onLoggedOut);
-    on<_LoginAsGuest>(_onLoginAsGuest);
-    on<_AuthStateChanged>(_onAuthStateChanged);
+    on<_AuthSessionChanged>(_onAuthSessionChanged);
   }
 
   FutureOr<void> _onStarted(_Started event, Emitter<AuthState> emit) async {
@@ -61,27 +58,11 @@ class AuthBloc extends BaseBloc<AuthEvent, AuthState, NoParams> {
     await _logoutUseCase.call(noParams);
   }
 
-  FutureOr<void> _onLoginAsGuest(
-    _LoginAsGuest event,
-    Emitter<AuthState> emit,
-  ) async {
-    final result = await _loginAsGuestUseCase.call(noParams);
-
-    if (result case Left(value: final failure)) {
-      emit(AuthState.onFailure(failure: failure));
-    }
-  }
-
-  void _onAuthStateChanged(
-    _AuthStateChanged event,
+  void _onAuthSessionChanged(
+    _AuthSessionChanged event,
     Emitter<AuthState> emit,
   ) {
-    event.userOption.fold(
-      () => emit(const AuthState.onUserUnauthenticated()),
-      (user) => user.id == 'guest'
-          ? emit(const AuthState.guest())
-          : emit(AuthState.onUserAuthenticated(user: user)),
-    );
+    emit(AuthState.onSessionChanged(session: event.session));
   }
 
   @override
@@ -91,7 +72,7 @@ class AuthBloc extends BaseBloc<AuthEvent, AuthState, NoParams> {
 
   @override
   Future<void> close() async {
-    await _authStateStreamSubscription?.cancel();
+    await _authSessionSubscription?.cancel();
     return super.close();
   }
 
@@ -99,11 +80,7 @@ class AuthBloc extends BaseBloc<AuthEvent, AuthState, NoParams> {
     add(const AuthEvent.loggedOut());
   }
 
-  void loginAsGuest() {
-    add(const AuthEvent.loginAsGuest());
-  }
-
-  void authStateChanged(Option<User> userOption) {
-    add(AuthEvent.authStateChanged(userOption));
+  void authSessionChanged(AuthSession session) {
+    add(AuthEvent.authSessionChanged(session));
   }
 }

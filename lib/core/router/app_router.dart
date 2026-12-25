@@ -8,9 +8,11 @@ import 'package:splittr/features/activities/presentation/ui/activities_page.dart
 import 'package:splittr/features/app_config/domain/stores/app_config_store.dart';
 import 'package:splittr/features/app_config/presentation/ui/force_update_page.dart';
 import 'package:splittr/features/app_config/presentation/ui/maintenance_page.dart';
-import 'package:splittr/features/auth/presentation/blocs/auth_bloc.dart';
+import 'package:splittr/features/auth/domain/entities/auth_session.dart';
+import 'package:splittr/features/auth/domain/repositories/auth_repository.dart';
 import 'package:splittr/features/auth/presentation/pages/login/login_page.dart';
 import 'package:splittr/features/auth/presentation/pages/sign_up/sign_up_page.dart';
+import 'package:splittr/features/auth/presentation/pages/verify_email/verify_email_page.dart';
 import 'package:splittr/features/dashboard/presentation/ui/animated_branch_container.dart';
 import 'package:splittr/features/dashboard/presentation/ui/dashboard_page.dart';
 import 'package:splittr/features/dashboard/presentation/ui/dashboard_shell.dart';
@@ -48,18 +50,22 @@ final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
 /// Creates and configures the application's [GoRouter] instance.
 GoRouter createAppRouter({
-  required AuthBloc authBloc,
+  required AuthRepository authRepository,
   required AppConfigStore appConfigStore,
   required AppLogger logger,
 }) {
   return GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: SplashRoute.pathTemplate,
-    refreshListenable: GoRouterRefreshStream(authBloc.stream),
+    refreshListenable: GoRouterRefreshStream(authRepository.watchAuthSession),
     observers: [
       CustomNavigatorObserver(logger: logger),
     ],
-    redirect: (context, state) => _redirect(authBloc, appConfigStore, state),
+    redirect: (context, state) => _redirect(
+      authRepository,
+      appConfigStore,
+      state,
+    ),
     routes: _routes,
     errorBuilder: (context, state) {
       final errorMsg =
@@ -73,9 +79,10 @@ GoRouter createAppRouter({
   );
 }
 
-/// Redirect logic based on the current [AuthBloc] state and [AppConfigStore].
+/// Redirect logic based on the current [AuthRepository] session and
+/// [AppConfigStore].
 String? _redirect(
-  AuthBloc authBloc,
+  AuthRepository authRepository,
   AppConfigStore appConfigStore,
   GoRouterState state,
 ) {
@@ -93,47 +100,46 @@ String? _redirect(
     return const ForceUpdateRoute().path;
   }
 
-  final authState = authBloc.state;
+  return switch (authRepository.currentSession) {
+    AuthSessionLoading _ => null,
+    AuthSessionEmailUnverified _ =>
+      currentLocation == VerifyEmailRoute.pathTemplate
+          ? null
+          : VerifyEmailRoute.pathTemplate,
+    AuthSessionAuthenticated _ => _authenticatedRedirect(state),
+    AuthSessionGuest _ => _guestRedirect(currentLocation),
+    AuthSessionUnauthenticated _ => _unauthenticatedRedirect(state),
+  };
+}
 
-  // During initial state (splash screen is resolving), do not redirect.
-  if (authState case Loading _) return null;
+String? _authenticatedRedirect(GoRouterState state) {
+  final currentLocation = state.matchedLocation;
+  final isAuthOrPublic =
+      _publicRoutes.contains(currentLocation) ||
+      currentLocation == VerifyEmailRoute.pathTemplate;
 
-  final isOnPublicRoute = _publicRoutes.contains(currentLocation);
-  final isOnSplash = currentLocation == SplashRoute.pathTemplate;
+  if (!isAuthOrPublic) return null;
 
-  // User is authenticated.
-  if (authState case OnUserAuthenticated _) {
-    if (isOnPublicRoute) {
-      final redirectTarget = LoginRoute.fromState(state)?.redirect;
-      if (redirectTarget != null) {
-        return Uri.decodeComponent(redirectTarget);
-      }
-      return const DashboardRoute().path;
-    }
-    return null;
+  final redirectTarget = LoginRoute.fromState(state)?.redirect;
+  if (redirectTarget != null) {
+    return Uri.decodeComponent(redirectTarget);
   }
+  return const DashboardRoute().path;
+}
 
-  // User is a guest (unauthenticated but using app in guest mode).
-  if (authState is Guest) {
-    if (isOnPublicRoute) return const SplitHistoryRoute().path;
+String? _guestRedirect(String currentLocation) {
+  if (_guestRoutes.contains(currentLocation)) return null;
+  return const SplitHistoryRoute().path;
+}
 
-    final isOnGuestRoute = _guestRoutes.contains(currentLocation);
-    if (!isOnGuestRoute) return const SplitHistoryRoute().path;
-
-    return null;
+String? _unauthenticatedRedirect(GoRouterState state) {
+  final currentLocation = state.matchedLocation;
+  if (_publicRoutes.contains(currentLocation)) {
+    return currentLocation == SplashRoute.pathTemplate
+        ? LoginRoute.pathTemplate
+        : null;
   }
-
-  // User is unauthenticated or logged out.
-  if (authState is OnUserUnauthenticated || authState is OnLogout) {
-    if (isOnPublicRoute) {
-      if (isOnSplash) return LoginRoute.pathTemplate;
-      return null;
-    }
-    final target = state.uri.toString();
-    return LoginRoute(redirect: target).path;
-  }
-
-  return null;
+  return LoginRoute(redirect: state.uri.toString()).path;
 }
 
 final List<RouteBase> _routes = [
@@ -156,6 +162,10 @@ final List<RouteBase> _routes = [
   GoRoute(
     path: SignUpRoute.pathTemplate,
     builder: (context, state) => const SignUpPage(),
+  ),
+  GoRoute(
+    path: VerifyEmailRoute.pathTemplate,
+    builder: (context, state) => const VerifyEmailPage(),
   ),
   GoRoute(
     path: ProfileRoute.pathTemplate,

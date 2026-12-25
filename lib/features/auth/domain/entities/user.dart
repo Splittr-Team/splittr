@@ -12,6 +12,8 @@ class User with _$User {
     this.defaultCurrency,
   });
 
+  static const guest = User(id: 'guest', name: 'Guest');
+
   @override
   final String? id;
   @override

@@ -1,8 +1,11 @@
 import 'package:sky_architecture/sky_architecture.dart';
+import 'package:splittr/features/auth/domain/entities/auth_session.dart';
 import 'package:splittr/features/auth/domain/entities/user.dart';
 
 abstract interface class AuthRepository {
-  Stream<Option<User>> get watchAuthState;
+  Stream<AuthSession> get watchAuthSession;
+
+  AuthSession get currentSession;
 
   FutureEitherFailure<User> loginWithEmail({
     required String email,
@@ -15,13 +18,19 @@ abstract interface class AuthRepository {
     required String name,
   });
 
+  FutureEitherFailure<User> signInWithGoogle();
+
   FutureEitherFailure<User> checkAuthStatus();
 
-  FutureEitherFailure<Unit> logout();
+  FutureEitherFailureUnit sendEmailVerification();
 
-  FutureEitherFailure<Unit> saveGuestSession();
+  FutureEitherFailure<User> checkEmailVerified();
 
-  Future<bool> isGuestUser();
+  FutureEitherFailureUnit logout();
+
+  FutureEitherFailureUnit saveGuestSession();
+
+  FutureEitherFailureUnit deleteAccount();
 
   Future<void> dispose();
 }

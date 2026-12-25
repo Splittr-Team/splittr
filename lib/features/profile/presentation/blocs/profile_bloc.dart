@@ -5,6 +5,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:sky_architecture/sky_architecture.dart';
 import 'package:sky_bloc/sky_bloc.dart';
+import 'package:splittr/features/auth/domain/usecases/delete_account_usecase.dart';
 import 'package:splittr/features/profile/domain/entities/profile.dart';
 import 'package:splittr/features/profile/domain/usecases/get_profile_usecase.dart';
 import 'package:splittr/features/profile/domain/usecases/update_avatar_usecase.dart';
@@ -20,11 +21,13 @@ final class ProfileBloc extends BaseBloc<ProfileEvent, ProfileState, NoParams> {
     this._getProfileUseCase,
     this._updateProfileUseCase,
     this._updateAvatarUseCase,
+    this._deleteAccountUseCase,
   ) : super(const ProfileState.initial(store: ProfileStateStore()));
 
   final GetProfileUseCase _getProfileUseCase;
   final UpdateProfileUseCase _updateProfileUseCase;
   final UpdateAvatarUseCase _updateAvatarUseCase;
+  final DeleteAccountUseCase _deleteAccountUseCase;
 
   @override
   void handleEvents() {
@@ -34,6 +37,7 @@ final class ProfileBloc extends BaseBloc<ProfileEvent, ProfileState, NoParams> {
     on<_CurrencyChanged>(_onCurrencyChanged);
     on<_UpdateProfile>(_onUpdateProfile);
     on<_UpdateAvatar>(_onUpdateAvatar);
+    on<_DeleteAccount>(_onDeleteAccount);
   }
 
   FutureOr<void> _onStarted(
@@ -179,7 +183,25 @@ final class ProfileBloc extends BaseBloc<ProfileEvent, ProfileState, NoParams> {
     add(const ProfileEvent.updateProfile());
   }
 
+  FutureOr<void> _onDeleteAccount(
+    _DeleteAccount event,
+    Emitter<ProfileState> emit,
+  ) async {
+    changeLoadingState(emit: emit, loading: true);
+
+    final result = await _deleteAccountUseCase.call(noParams);
+
+    result.fold(
+      (failure) => handleFailure(emit: emit, failure: failure),
+      (_) => changeLoadingState(emit: emit, loading: false),
+    );
+  }
+
   void updateAvatar(File file) {
     add(ProfileEvent.updateAvatar(file));
+  }
+
+  void deleteAccount() {
+    add(const ProfileEvent.deleteAccount());
   }
 }

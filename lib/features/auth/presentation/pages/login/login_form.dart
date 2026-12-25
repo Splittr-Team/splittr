@@ -7,17 +7,38 @@ class _LoginForm extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppScrollView(
       crossAxisAlignment: .center,
+      footer: AppButton.text(
+        text: context.strings.guestLogin,
+        icon: Icons.person_outline,
+        onPressed: () => getBloc<LoginBloc>(context).guestLoginClicked(),
+      ),
       children: [
+        const SizedBox(height: AppSpacing.md),
         AppText.titleLarge(
           context.strings.welcomeBack,
           color: context.colorScheme.onSurface,
         ),
-        const SizedBox(height: AppSpacing.sm),
+        const SizedBox(height: AppSpacing.xs),
         AppText.bodyMedium(
-          context.strings.enterEmailToContinue,
+          context.strings.signInToContinue,
           color: context.colorScheme.onSurfaceVariant,
         ),
         const SizedBox(height: AppSpacing.xl),
+        Column(
+          crossAxisAlignment: .stretch,
+          spacing: AppSpacing.sm,
+          children: [
+            GoogleSignInButton(
+              isPrimary: true,
+              onPressed: () =>
+                  getBloc<LoginBloc>(context).googleSignInClicked(),
+            ),
+            AppleSignInButton(onPressed: () {}),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        const OrDivider(),
+        const SizedBox(height: AppSpacing.lg),
         AuthFormCard(
           children: [
             EmailTextField(
@@ -34,7 +55,7 @@ class _LoginForm extends StatelessWidget {
                   (state.store.emailAddress?.isValid() ?? false) &&
                   (state.store.password?.isValid() ?? false),
               builder: (context, isValid) {
-                return AppButton.primary(
+                return AppButton.secondary(
                   text: context.strings.login,
                   onPressed: isValid
                       ? () => getBloc<LoginBloc>(context).loginClicked()
@@ -46,22 +67,6 @@ class _LoginForm extends StatelessWidget {
         ),
         const SizedBox(height: AppSpacing.md),
         const _DoNotHaveAccountSection(),
-        const SizedBox(height: AppSpacing.lg),
-        const OrDivider(),
-        const SizedBox(height: AppSpacing.lg),
-        Wrap(
-          alignment: .center,
-          spacing: AppSpacing.md,
-          children: [
-            GoogleSignInButton(onPressed: () {}),
-            AppleSignInButton(onPressed: () {}),
-          ],
-        ),
-        AppButton.outlined(
-          text: context.strings.guestLogin,
-          icon: Icons.person,
-          onPressed: () => getBloc<AuthBloc>(context).loginAsGuest(),
-        ),
       ],
     );
   }

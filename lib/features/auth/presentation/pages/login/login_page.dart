@@ -5,8 +5,6 @@ import 'package:sky_bloc/sky_bloc.dart';
 import 'package:sky_design_system/sky_design_system.dart';
 import 'package:splittr/core/router/app_routes.dart';
 import 'package:splittr/di/injection.dart';
-import 'package:splittr/features/auth/presentation/blocs/auth_bloc.dart'
-    hide OnFailure;
 import 'package:splittr/features/auth/presentation/blocs/login/login_bloc.dart';
 import 'package:splittr/features/auth/presentation/pages/widgets/apple_sign_in_button.dart';
 import 'package:splittr/features/auth/presentation/pages/widgets/auth_form_card.dart';
