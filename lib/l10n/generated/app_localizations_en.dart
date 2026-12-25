@@ -399,4 +399,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String mediaPickerError(String message) {
     return 'Media picker error: $message';
   }
+
+  @override
+  String get verifyEmail => 'Verify Email';
+
+  @override
+  String get checkYourInbox => 'Check your inbox';
+
+  @override
+  String get verifyEmailSubtitle => 'We sent a verification link to:';
+
+  @override
+  String get verifyEmailInstruction =>
+      'Open the link in your email, then come back and tap verify.';
+
+  @override
+  String get didntReceiveEmail => 'Didn\'t receive it?';
+
+  @override
+  String get resend => 'Resend';
+
+  @override
+  String resendInSeconds(int seconds) {
+    return 'Resend in ${seconds}s';
+  }
+
+  @override
+  String get wrongEmailSignOut => 'Wrong email? Sign out';
+
+  @override
+  String get signInToContinue => 'Sign in to continue';
+
+  @override
+  String get iHaveVerifiedEmail => 'I\'ve verified my email';
+
+  @override
+  String get resendVerificationEmail => 'Resend verification email';
+
+  @override
+  String get verificationEmailSent => 'Verification email sent!';
+
+  @override
+  String get emailNotVerifiedYet =>
+      'Email is not verified yet. Please check your inbox.';
+
+  @override
+  String get deleteAccount => 'Delete Account';
+
+  @override
+  String get deleteAccountSubtitle =>
+      'Permanently delete your account and personal data';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Delete Account?';
+
+  @override
+  String get deleteAccountConfirmMessage =>
+      'This action is permanent and cannot be undone. All outstanding balances must be settled before deleting your account.';
 }

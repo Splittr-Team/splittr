@@ -150,6 +150,30 @@
         "type": "String"
       }
     }
-  }
+  },
+  "verifyEmail": "Verify Email",
+  "checkYourInbox": "Check your inbox",
+  "verifyEmailSubtitle": "We sent a verification link to:",
+  "verifyEmailInstruction": "Open the link in your email, then come back and tap verify.",
+  "didntReceiveEmail": "Didn't receive it?",
+  "resend": "Resend",
+  "resendInSeconds": "Resend in {seconds}s",
+  "@resendInSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "wrongEmailSignOut": "Wrong email? Sign out",
+  "signInToContinue": "Sign in to continue",
+  "iHaveVerifiedEmail": "I've verified my email",
+  "resendVerificationEmail": "Resend verification email",
+  "verificationEmailSent": "Verification email sent!",
+  "emailNotVerifiedYet": "Email is not verified yet. Please check your inbox.",
+  "deleteAccount": "Delete Account",
+  "deleteAccountSubtitle": "Permanently delete your account and personal data",
+  "deleteAccountConfirmTitle": "Delete Account?",
+  "deleteAccountConfirmMessage": "This action is permanent and cannot be undone. All outstanding balances must be settled before deleting your account."
 }
 

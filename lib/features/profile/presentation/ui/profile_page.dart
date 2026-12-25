@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:sky_architecture/sky_architecture.dart' hide State;
 import 'package:sky_bloc/sky_bloc.dart';
 import 'package:sky_design_system/sky_design_system.dart';
+import 'package:sky_router/sky_router.dart';
 import 'package:splittr/core/presentation/widgets/widgets.dart';
 import 'package:splittr/di/injection.dart';
 import 'package:splittr/features/profile/domain/entities/profile.dart';
@@ -19,6 +21,9 @@ class ProfilePage extends BasePage<ProfileBloc, ProfileState> {
 
   @override
   ProfileBloc createBloc() => getIt<ProfileBloc>()..started(noParams);
+
+  @override
+  bool showLoading(ProfileState state) => state.store.loading;
 
   @override
   void handleStateChange(BuildContext context, ProfileState state) {

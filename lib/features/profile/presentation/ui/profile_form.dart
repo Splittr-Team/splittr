@@ -163,11 +163,50 @@ class _ProfileForm extends StatelessWidget {
                   },
                 ),
               ),
+              const SizedBox(height: AppSpacing.xl),
+
+              // Danger Zone Section
+              AppText.labelMedium(
+                context.strings.dangerZone,
+                color: context.colorScheme.error,
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              AppCard.outlined(
+                child: AppListTile(
+                  leadingIcon: Icons.delete_forever_outlined,
+                  title: context.strings.deleteAccount,
+                  subtitle: context.strings.deleteAccountSubtitle,
+                  onTap: () => _confirmDeleteAccount(context),
+                ),
+              ),
               const SizedBox(height: AppSpacing.xxl),
             ],
           ),
         );
       },
+    );
+  }
+
+  void _confirmDeleteAccount(BuildContext context) {
+    unawaited(
+      AppDialog.show<void>(
+        context: context,
+        title: context.strings.deleteAccountConfirmTitle,
+        description: context.strings.deleteAccountConfirmMessage,
+        actions: [
+          AppButton.text(
+            text: context.strings.cancel,
+            onPressed: () => RouteHandler.pop<void>(context),
+          ),
+          AppButton.primary(
+            text: context.strings.delete,
+            onPressed: () {
+              RouteHandler.pop<void>(context);
+              getBloc<ProfileBloc>(context).deleteAccount();
+            },
+          ),
+        ],
+      ),
     );
   }
 }

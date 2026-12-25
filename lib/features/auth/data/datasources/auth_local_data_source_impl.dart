@@ -21,4 +21,9 @@ final class AuthLocalDataSourceImpl implements AuthLocalDataSource {
       await _isar.userIsarModels.put(user);
     });
   }
+
+  @override
+  Future<void> clearAll() async {
+    await _isar.writeTxn(() async => _isar.clear());
+  }
 }

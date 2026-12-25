@@ -8,8 +8,6 @@ class AuthEvent extends BaseEvent with _$AuthEvent {
 
   const factory AuthEvent.loggedOut() = _LoggedOut;
 
-  const factory AuthEvent.loginAsGuest() = _LoginAsGuest;
-
-  const factory AuthEvent.authStateChanged(Option<User> userOption) =
-      _AuthStateChanged;
+  const factory AuthEvent.authSessionChanged(AuthSession session) =
+      _AuthSessionChanged;
 }

@@ -70,7 +70,10 @@ class _SignUpForm extends StatelessWidget {
           alignment: .center,
           spacing: AppSpacing.md,
           children: [
-            GoogleSignInButton(onPressed: () {}),
+            GoogleSignInButton(
+              onPressed: () =>
+                  getBloc<SignUpBloc>(context).googleSignInClicked(),
+            ),
             AppleSignInButton(onPressed: () {}),
           ],
         ),

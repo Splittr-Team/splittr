@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:injectable/injectable.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sky_devtools/sky_devtools.dart';
@@ -15,7 +16,7 @@ import 'package:splittr/features/activities/data/models/activities_isar_schema_p
 import 'package:splittr/features/app_config/data/models/app_config_isar_schema_provider.dart';
 import 'package:splittr/features/app_config/domain/stores/app_config_store.dart';
 import 'package:splittr/features/auth/data/models/auth_isar_schema_provider.dart';
-import 'package:splittr/features/auth/presentation/blocs/auth_bloc.dart';
+import 'package:splittr/features/auth/domain/repositories/auth_repository.dart';
 import 'package:splittr/features/expenses/data/models/expenses_isar_schema_provider.dart';
 import 'package:splittr/features/friends/data/models/friends_isar_schema_provider.dart';
 import 'package:splittr/features/groups/data/models/groups_isar_schema_provider.dart';
@@ -55,6 +56,9 @@ abstract class RegisterModule {
   FirebaseAuth get firebaseAuth => FirebaseAuth.instance;
 
   @lazySingleton
+  GoogleSignIn get googleSignIn => GoogleSignIn.instance;
+
+  @lazySingleton
   MediaPickerService get mediaPickerService => MediaPickerServiceImpl();
 
   @lazySingleton
@@ -79,7 +83,7 @@ abstract class RegisterModule {
 
   @lazySingleton
   GoRouter get goRouter => createAppRouter(
-    authBloc: getIt<AuthBloc>(),
+    authRepository: getIt<AuthRepository>(),
     appConfigStore: getIt<AppConfigStore>(),
     logger: getIt<AppLogger>(),
   );
